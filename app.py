@@ -1,5 +1,6 @@
 """Dashboard interativo em Streamlit para o Copiloto de Planejamento Logístico e Estoque."""
 
+import json
 from pathlib import Path
 from typing import Dict, List
 import folium
@@ -67,7 +68,7 @@ def build_routes_map(lojas_df: pd.DataFrame, rotas_df: pd.DataFrame) -> folium.M
 def main() -> None:
     """Renderiza a interface principal do Copiloto Logístico."""
     st.title("🚚 Copiloto de Planejamento Logístico e Estoque")
-    st.caption("Previsão de Demanda (LightGBM) • Otimização de Rotas (OR-Tools) • Assistente IA (LangChain)")
+    st.caption("Previsão de Demanda (LightGBM) • Otimização de Rotas (OR-Tools) • RAG + Agente Autônomo (FastAPI & Open-Meteo)")
 
     if not DB_PATH.exists():
         st.error("Banco de dados não encontrado. Execute primeiro: `python -m src.data_generator`, `python -m src.forecasting` e `python -m src.optimizer`.")
@@ -118,28 +119,60 @@ def main() -> None:
     st.divider()
 
     # Chat com o Copiloto de IA
-    st.subheader("🤖 Copiloto de IA (Consultas e Simulações)")
+    st.subheader("🤖 Copiloto de IA (RAG, SQL, Clima & Alertas Autônomos)")
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+            if msg.get("traces"):
+                with st.expander("Fontes RAG & Ferramentas Executadas"):
+                    for trace in msg["traces"]:
+                        st.write(f"- `{trace['tool_name']}` ({trace['status']}, {trace['latency_ms']} ms): {trace['output_summary']}")
 
-    if prompt := st.chat_input("Ex: Qual o custo total? E se a demanda subir 20%?"):
+    if prompt := st.chat_input("Ex: Verifique o clima na Pampulha (LJ_02) e abra alerta se houver risco; ou qual a restrição na Savassi?"):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-            with st.spinner("Consultando dados e simulações..."):
+            with st.spinner("Executando ferramentas, RAG e simulações..."):
+                traces_payload = []
                 try:
-                    from src.ai_agent import ask_copilot
-                    answer = ask_copilot(prompt)
+                    from src.ai_agent import LogisticsCopilotAgent
+
+                    agent = LogisticsCopilotAgent()
+                    res = agent.run(prompt, mode="v3_full_agent_api")
+                    answer = res.answer
+                    traces_payload = [
+                        {
+                            "tool_name": t.tool_name,
+                            "status": t.status,
+                            "latency_ms": t.latency_ms,
+                            "output_summary": t.output_summary,
+                        }
+                        for t in res.tool_calls
+                    ]
                 except Exception as exc:
                     answer = f"⚠️ Não foi possível consultar o agente: {exc}"
                 st.markdown(answer)
-                st.session_state.messages.append({"role": "assistant", "content": answer})
+                if traces_payload:
+                    with st.expander("Fontes RAG & Ferramentas Executadas"):
+                        for trace in traces_payload:
+                            st.write(f"- `{trace['tool_name']}` ({trace['status']}, {trace['latency_ms']} ms): {trace['output_summary']}")
+                st.session_state.messages.append(
+                    {"role": "assistant", "content": answer, "traces": traces_payload}
+                )
+
+    eval_path = Path("reports/eval_results.json")
+    if eval_path.exists():
+        st.divider()
+        st.subheader("📊 Benchmark de Avaliação (Antes vs Depois)")
+        eval_data = json.loads(eval_path.read_text(encoding="utf-8"))
+        summary_df = pd.DataFrame(eval_data.get("summary", []))
+        if not summary_df.empty:
+            st.dataframe(summary_df, use_container_width=True, hide_index=True)
 
 
 if __name__ == "__main__":
