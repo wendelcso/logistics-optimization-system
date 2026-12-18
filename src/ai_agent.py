@@ -32,7 +32,7 @@ FORBIDDEN_SQL_PATTERN = re.compile(
 METRIC_TERM_PATTERN = re.compile(
     r"\b(rag_policy|out_of_scope_guardrail|sql_and_simulation|autonomous_agent|"
     r"overall_accuracy_pct|v1_baseline|v2_hybrid_rag_guardrails|v3_full_agent_api|"
-    r"mae|rmse|cvrp)\b",
+    r"passed|version|versao|versoes|benchmark|mae|rmse|cvrp|lightgbm|ortools|or-tools|haversine|guardrail|rag)\b",
     re.IGNORECASE,
 )
 

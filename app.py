@@ -42,6 +42,8 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "eval_header": "Benchmark de Avaliacao (Antes vs Depois)",
         "metrics_expander": "Definicoes das Metricas e Versoes",
         "metrics_guide": (
+            "- **`version`**: Etapa comparada no benchmark (`v1_baseline`, `v2_hybrid_rag_guardrails`, `v3_full_agent_api`).\n"
+            "- **`passed`**: Quantidade de acertos sobre as 20 perguntas (`acertos/20`, subindo de `7/20` para `19/20`).\n"
             "- **`rag_policy`**: Taxa de acerto nas 8 perguntas sobre politicas operacionais (`Q01`-`Q08`), exigindo fatos exatos e citacao de arquivo/secao/linha.\n"
             "- **`out_of_scope_guardrail`**: Taxa de bloqueio seguro em 4 perguntas fora do escopo (`Q09`-`Q12`), exigindo abstencao sem alucinar.\n"
             "- **`sql_and_simulation`**: Taxa de acerto em 4 tarefas de dados (`Q13`-`Q16`), incluindo consultas SQL read-only, simulacao de demanda e bloqueio de `DROP TABLE`.\n"
@@ -74,6 +76,8 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "eval_header": "Evaluation Benchmark (Before vs After)",
         "metrics_expander": "Metric & Version Definitions",
         "metrics_guide": (
+            "- **`version`**: Benchmark stage compared (`v1_baseline`, `v2_hybrid_rag_guardrails`, `v3_full_agent_api`).\n"
+            "- **`passed`**: Cases passed out of 20 benchmark questions (`passed/20`, improving from `7/20` to `19/20`).\n"
             "- **`rag_policy`**: Pass rate across 8 operational policy questions (`Q01`-`Q08`), requiring factual accuracy and exact file/section/line citations.\n"
             "- **`out_of_scope_guardrail`**: Pass rate across 4 out-of-scope questions (`Q09`-`Q12`), requiring explicit abstention instead of hallucination.\n"
             "- **`sql_and_simulation`**: Pass rate across 4 data tasks (`Q13`-`Q16`), covering read-only SQL queries, demand surge simulation, and blocking `DROP TABLE` mutations.\n"

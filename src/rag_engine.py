@@ -20,6 +20,8 @@ STOPWORDS = {
     "na", "nos", "nas", "para", "por", "com", "sem", "e", "ou", "que", "qual",
     "quais", "quando", "onde", "como", "quanto", "quantos", "se", "ao", "aos",
     "pelo", "pela", "sobre", "entre", "ate", "ser", "esta", "sao", "tem", "pode",
+    "esse", "essa", "isso", "este", "esta", "isto", "aqui", "significa", "explique",
+    "this", "that", "mean", "means", "explain", "defined",
 }
 
 BILINGUAL_MAP: Dict[str, str] = {
