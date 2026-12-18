@@ -20,6 +20,8 @@ STOPWORDS = {
     "na", "nos", "nas", "para", "por", "com", "sem", "e", "ou", "que", "qual",
     "quais", "quando", "onde", "como", "quanto", "quantos", "se", "ao", "aos",
     "pelo", "pela", "sobre", "entre", "ate", "ser", "esta", "sao", "tem", "pode",
+    "esse", "essa", "isso", "este", "esta", "isto", "aqui", "significa", "explique",
+    "this", "that", "mean", "means", "explain", "defined",
 }
 
 BILINGUAL_MAP: Dict[str, str] = {
@@ -366,13 +368,19 @@ class PolicyRagEngine:
         ]
         citations = [chunk.citation for chunk in selected]
         summary_lines: List[str] = []
+        lang_tag = "**PT-BR:**" if lang == "pt" else "**EN-US:**"
         for chunk in selected:
             clean_lines = [
                 ln.strip()
                 for ln in chunk.text.splitlines()
                 if ln.strip() and not ln.startswith("## ")
             ]
-            excerpt = " ".join(clean_lines)
+            localized = [
+                ln.replace(f"- {lang_tag}", "").replace(lang_tag, "").strip()
+                for ln in clean_lines
+                if lang_tag in ln
+            ]
+            excerpt = " ".join(localized if localized else clean_lines)
             summary_lines.append(f"- {excerpt} {chunk.citation}")
 
         return RagResponse(

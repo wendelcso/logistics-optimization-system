@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Dict, List
 
@@ -21,7 +22,12 @@ TEXTS: Dict[str, Dict[str, str]] = {
     "pt": {
         "page_title": "Copiloto de Planejamento Logistico",
         "lang_label": "Idioma / Language",
-        "sidebar_info": "Use o chat abaixo para consultar politicas, simular demanda, checar clima ou explicar metricas do benchmark.",
+        "sidebar_info": "Consulte rotas, diagnostique rupturas, simule demanda, cheque clima ao vivo ou pergunte sobre qualquer metrica.",
+        "api_header": "Modo do Copiloto",
+        "api_key_label": "Chave Gemini opcional (LLM Tool-Calling)",
+        "api_key_help": "Opcional. Sem chave, o copiloto executa todas as ferramentas em modo deterministico offline.",
+        "mode_llm": "Modo ativo: LLM Tool-Calling (Gemini 2.5 Flash)",
+        "mode_offline": "Modo ativo: Agente Deterministico de Ferramentas (Offline)",
         "title": "Copiloto de Planejamento Logistico e Estoque",
         "caption": "Previsao de Demanda (LightGBM) | Roteirizacao CVRP (OR-Tools) | RAG e Agente Autonomo (FastAPI & Open-Meteo)",
         "db_missing": "Banco de dados nao encontrado. Execute: `python -m src.data_generator`, `python -m src.forecasting` e `python -m src.optimizer`.",
@@ -35,13 +41,26 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "chart_y": "Unidades Previstas",
         "routes_header": "Plano de Rotas da Frota",
         "chat_header": "Copiloto Operacional (RAG, SQL, Clima e Alertas)",
-        "chat_placeholder": "Ex: Verifique o clima na Pampulha (LJ_02); ou o que e rag_policy?",
+        "quick_actions_label": "Acoes rapidas:",
+        "qa_map": "Explicar mapa de rotas",
+        "qa_map_prompt": "O que esse mapa de rotas quer dizer?",
+        "qa_stock": "Diagnosticar rupturas",
+        "qa_stock_prompt": "Quais lojas estao com risco de ruptura hoje?",
+        "qa_surge": "Simular demanda +20%",
+        "qa_surge_prompt": "Se a demanda prevista subir 20%, qual sera a demanda de reposicao e a utilizacao da frota?",
+        "qa_weather": "Clima Pampulha (LJ_02)",
+        "qa_weather_prompt": "Verifique o clima na Pampulha (LJ_02) e abra um alerta operacional se houver risco.",
+        "qa_alerts": "Alertas abertos",
+        "qa_alerts_prompt": "Quais alertas abertos existem no momento?",
+        "chat_placeholder": "Pergunte sobre rotas, ruptura de estoque, clima na LJ_02, politicas ou metricas (ex: o que e passed?)...",
         "chat_spinner": "Executando ferramentas, RAG e simulacoes...",
         "chat_error": "Nao foi possivel consultar o agente:",
         "traces_label": "Fontes RAG e Ferramentas Executadas",
         "eval_header": "Benchmark de Avaliacao (Antes vs Depois)",
         "metrics_expander": "Definicoes das Metricas e Versoes",
         "metrics_guide": (
+            "- **`version`**: Etapa comparada no benchmark (`v1_baseline`, `v2_hybrid_rag_guardrails`, `v3_full_agent_api`).\n"
+            "- **`passed`**: Quantidade de acertos sobre as 20 perguntas (`acertos/20`, subindo de `7/20` para `19/20`).\n"
             "- **`rag_policy`**: Taxa de acerto nas 8 perguntas sobre politicas operacionais (`Q01`-`Q08`), exigindo fatos exatos e citacao de arquivo/secao/linha.\n"
             "- **`out_of_scope_guardrail`**: Taxa de bloqueio seguro em 4 perguntas fora do escopo (`Q09`-`Q12`), exigindo abstencao sem alucinar.\n"
             "- **`sql_and_simulation`**: Taxa de acerto em 4 tarefas de dados (`Q13`-`Q16`), incluindo consultas SQL read-only, simulacao de demanda e bloqueio de `DROP TABLE`.\n"
@@ -53,7 +72,12 @@ TEXTS: Dict[str, Dict[str, str]] = {
     "en": {
         "page_title": "Logistics Planning & Operations Copilot",
         "lang_label": "Language / Idioma",
-        "sidebar_info": "Use the chat below to query policies, simulate demand surges, check store weather, or explain benchmark metrics.",
+        "sidebar_info": "Explain routes, diagnose stockout risks, simulate demand, check live store weather, or ask about benchmark metrics.",
+        "api_header": "Copilot Mode",
+        "api_key_label": "Optional Gemini Key (LLM Tool-Calling)",
+        "api_key_help": "Optional. Without a key, the copilot runs all tools via the deterministic offline engine.",
+        "mode_llm": "Active mode: LLM Tool-Calling (Gemini 2.5 Flash)",
+        "mode_offline": "Active mode: Deterministic Tool Agent (Offline)",
         "title": "Logistics Planning & Operations Copilot",
         "caption": "Demand Forecasting (LightGBM) | CVRP Routing (OR-Tools) | Grounded RAG & Autonomous Agent (FastAPI & Open-Meteo)",
         "db_missing": "Database not found. Run: `python -m src.data_generator`, `python -m src.forecasting`, and `python -m src.optimizer`.",
@@ -67,13 +91,26 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "chart_y": "Forecast Units",
         "routes_header": "Fleet Routing Plan",
         "chat_header": "Operational Copilot (RAG, SQL, Weather & Alerts)",
-        "chat_placeholder": "Ex: Check weather in Pampulha (LJ_02); or what is rag_policy?",
+        "quick_actions_label": "Quick actions:",
+        "qa_map": "Explain route map",
+        "qa_map_prompt": "What does this route map mean?",
+        "qa_stock": "Diagnose stockouts",
+        "qa_stock_prompt": "Which stores have stockout risk today?",
+        "qa_surge": "Simulate +20% surge",
+        "qa_surge_prompt": "If forecast demand rises 20%, what will replenishment demand and fleet utilization be?",
+        "qa_weather": "Weather Pampulha (LJ_02)",
+        "qa_weather_prompt": "Check weather in Pampulha (LJ_02) and create an operational alert if there is risk.",
+        "qa_alerts": "Open alerts",
+        "qa_alerts_prompt": "Which open alerts exist right now?",
+        "chat_placeholder": "Ask about routes, stockouts, weather at LJ_02, policies, or metrics (ex: what is passed?)...",
         "chat_spinner": "Running tools, policy RAG, and simulations...",
         "chat_error": "Agent execution failed:",
         "traces_label": "RAG Sources & Executed Tools",
         "eval_header": "Evaluation Benchmark (Before vs After)",
         "metrics_expander": "Metric & Version Definitions",
         "metrics_guide": (
+            "- **`version`**: Benchmark stage compared (`v1_baseline`, `v2_hybrid_rag_guardrails`, `v3_full_agent_api`).\n"
+            "- **`passed`**: Cases passed out of 20 benchmark questions (`passed/20`, improving from `7/20` to `19/20`).\n"
             "- **`rag_policy`**: Pass rate across 8 operational policy questions (`Q01`-`Q08`), requiring factual accuracy and exact file/section/line citations.\n"
             "- **`out_of_scope_guardrail`**: Pass rate across 4 out-of-scope questions (`Q09`-`Q12`), requiring explicit abstention instead of hallucination.\n"
             "- **`sql_and_simulation`**: Pass rate across 4 data tasks (`Q13`-`Q16`), covering read-only SQL queries, demand surge simulation, and blocking `DROP TABLE` mutations.\n"
@@ -153,6 +190,11 @@ def build_routes_map(lojas_df: pd.DataFrame, rotas_df: pd.DataFrame) -> folium.M
     return route_map
 
 
+def _has_valid_key(val: str) -> bool:
+    clean = val.strip()
+    return bool(clean and not clean.startswith("sua_chave") and not clean.startswith("your_") and len(clean) >= 16)
+
+
 def main() -> None:
     """Render the logistics planning and operations copilot interface."""
     lang_choice = st.sidebar.radio(
@@ -164,6 +206,19 @@ def main() -> None:
     lang = "pt" if lang_choice == "PT-BR" else "en"
     t = TEXTS[lang]
     st.sidebar.caption(t["sidebar_info"])
+
+    st.sidebar.divider()
+    st.sidebar.subheader(t["api_header"])
+    env_key = os.getenv("GOOGLE_API_KEY", "")
+    user_key = st.sidebar.text_input(
+        t["api_key_label"],
+        value="",
+        type="password",
+        help=t["api_key_help"],
+    )
+    effective_key = user_key.strip() if _has_valid_key(user_key) else (env_key if _has_valid_key(env_key) else "")
+    use_llm = bool(effective_key)
+    st.sidebar.caption(t["mode_llm"] if use_llm else t["mode_offline"])
 
     st.title(t["title"])
     st.caption(t["caption"])
@@ -215,6 +270,20 @@ def main() -> None:
     st.divider()
 
     st.subheader(t["chat_header"])
+    st.caption(t["quick_actions_label"])
+    qa_cols = st.columns(5)
+    quick_prompt = None
+    qa_buttons = [
+        ("qa_map", "qa_map_prompt"),
+        ("qa_stock", "qa_stock_prompt"),
+        ("qa_surge", "qa_surge_prompt"),
+        ("qa_weather", "qa_weather_prompt"),
+        ("qa_alerts", "qa_alerts_prompt"),
+    ]
+    for col, (lbl_key, prm_key) in zip(qa_cols, qa_buttons):
+        if col.button(t[lbl_key], use_container_width=True):
+            quick_prompt = t[prm_key]
+
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
@@ -229,7 +298,9 @@ def main() -> None:
                             f"{trace['output_summary']}"
                         )
 
-    if prompt := st.chat_input(t["chat_placeholder"]):
+    typed_prompt = st.chat_input(t["chat_placeholder"])
+    prompt = quick_prompt or typed_prompt
+    if prompt:
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
@@ -241,7 +312,14 @@ def main() -> None:
                     from src.ai_agent import LogisticsCopilotAgent
 
                     agent = LogisticsCopilotAgent()
-                    res = agent.run(prompt, mode="v3_full_agent_api", lang=lang)
+                    res = agent.run(
+                        prompt,
+                        mode="v3_full_agent_api",
+                        lang=lang,
+                        use_llm=use_llm,
+                        api_key=effective_key or None,
+                        provider="gemini",
+                    )
                     answer = res.answer
                     traces_payload = [
                         {
