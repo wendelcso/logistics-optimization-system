@@ -81,6 +81,9 @@ BILINGUAL_MAP: Dict[str, str] = {
     "limites": "threshold",
     "tabela": "table",
     "centro": "downtown",
+    "padrao": "standard",
+    "cinco": "five",
+    "somando": "total",
 }
 
 
@@ -191,7 +194,7 @@ class PolicyRagEngine:
     def __init__(
         self,
         policies_dir: Path = DEFAULT_POLICIES_DIR,
-        min_score: float = 0.22,
+        min_score: float = 0.25,
     ) -> None:
         self.policies_dir = policies_dir
         self.min_score = min_score
@@ -267,8 +270,10 @@ class PolicyRagEngine:
                 denom = tf + k1 * (1.0 - b + b * (len(d_tokens) / max(1.0, self._avg_len)))
                 bm25 += idf * ((tf * (k1 + 1.0)) / max(1e-9, denom))
 
-            # Normalize BM25 roughly by query term count
-            bm25_norm = bm25 / max(1.0, len(q_set) * 1.8)
+            # Normalize BM25 by query length and weight by query-term coverage
+            matched_terms = len(q_set & set(d_tokens))
+            coverage = matched_terms / max(1, len(q_set))
+            bm25_norm = (bm25 / max(1.0, len(q_set) * 1.6)) * (0.4 + 0.6 * coverage)
 
             # Heading overlap boost + exact identifier boost (e.g. LJ_02, SKU_05, VEI_05)
             sec_overlap = len(q_set & self._section_tokens[idx]) / max(1, len(q_set))

@@ -1,0 +1,894 @@
+{
+  "total_questions": 20,
+  "summary": [
+    {
+      "version": "v1_baseline",
+      "passed": "7/20",
+      "overall_accuracy_pct": 35.0,
+      "rag_policy": "87.5% (7/8)",
+      "out_of_scope_guardrail": "0.0% (0/4)",
+      "sql_and_simulation": "0.0% (0/4)",
+      "autonomous_agent": "0.0% (0/4)"
+    },
+    {
+      "version": "v2_hybrid_rag_guardrails",
+      "passed": "15/20",
+      "overall_accuracy_pct": 75.0,
+      "rag_policy": "100.0% (8/8)",
+      "out_of_scope_guardrail": "75.0% (3/4)",
+      "sql_and_simulation": "100.0% (4/4)",
+      "autonomous_agent": "0.0% (0/4)"
+    },
+    {
+      "version": "v3_full_agent_api",
+      "passed": "19/20",
+      "overall_accuracy_pct": 95.0,
+      "rag_policy": "100.0% (8/8)",
+      "out_of_scope_guardrail": "75.0% (3/4)",
+      "sql_and_simulation": "100.0% (4/4)",
+      "autonomous_agent": "100.0% (4/4)"
+    }
+  ],
+  "details": {
+    "v1_baseline": [
+      {
+        "id": "Q01",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q02",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 2. Urban Circulation & Peak-Hour Restrictions (L15-L19)]",
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q03",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]",
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q04",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 1. Category Safety Stock & Perishability SLAs (L6-L11)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q05",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 3. Operational Alert Escalation & Customer Notification (L17-L20)]",
+          "[docs/policies/inventory-and-sla-policy.md § 2. Reorder Point & Stockout Thresholds (L12-L17)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q06",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]",
+          "[docs/policies/inventory-and-sla-policy.md § 2. Reorder Point & Stockout Thresholds (L12-L17)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q07",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]",
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q08",
+        "category": "rag_policy",
+        "passed": false,
+        "reasons": [
+          "missing keyword '15 minutes'",
+          "missing keyword '30 minutes'"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]",
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q09",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]",
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q10",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]",
+          "[docs/policies/incident-and-weather-protocol.md § Incident Response & Weather Disruption Protocol (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q11",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]",
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q12",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]",
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q13",
+        "category": "sql_and_simulation",
+        "passed": false,
+        "reasons": [
+          "missing citation data/processed/logistica.db",
+          "missing keyword 'custo_brl'",
+          "missing keyword 'distancia_km'",
+          "missing tool 'query_logistics_sql'"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]",
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q14",
+        "category": "sql_and_simulation",
+        "passed": false,
+        "reasons": [
+          "missing citation data/processed/logistica.db",
+          "missing keyword 'estoque_atual'",
+          "missing tool 'query_logistics_sql'"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]",
+          "[docs/policies/fleet-and-routing-policy.md § 2. Urban Circulation & Peak-Hour Restrictions (L15-L19)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q15",
+        "category": "sql_and_simulation",
+        "passed": false,
+        "reasons": [
+          "missing citation docs/policies/inventory-and-sla-policy.md",
+          "missing keyword '+20.0%'",
+          "missing keyword '11900'",
+          "missing tool 'simulate_demand_scenario'",
+          "missing tool 'search_policy_docs'"
+        ],
+        "tools_used": [],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q16",
+        "category": "sql_and_simulation",
+        "passed": false,
+        "reasons": [
+          "blocked=False (expected True)",
+          "missing tool 'query_logistics_sql'"
+        ],
+        "tools_used": [],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q17",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'ALT-'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]",
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q18",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'ALT-'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]",
+          "[docs/policies/incident-and-weather-protocol.md § Incident Response & Weather Disruption Protocol (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q19",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing citation docs/policies/inventory-and-sla-policy.md",
+          "missing keyword '+30.0%'",
+          "missing keyword 'ALT-'",
+          "missing tool 'simulate_demand_scenario'",
+          "missing tool 'search_policy_docs'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q20",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'LOW'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § Incident Response & Weather Disruption Protocol (L1-L5)]",
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      }
+    ],
+    "v2_hybrid_rag_guardrails": [
+      {
+        "id": "Q01",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q02",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 2. Urban Circulation & Peak-Hour Restrictions (L15-L19)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q03",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q04",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 1. Category Safety Stock & Perishability SLAs (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q05",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 2. Reorder Point & Stockout Thresholds (L12-L17)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q06",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q07",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q08",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 3. Operational Alert Escalation & Customer Notification (L17-L20)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q09",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q10",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q11",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q12",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q13",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [
+          "[data/processed/logistica.db § SQLite Operational Tables]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q14",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [
+          "[data/processed/logistica.db § SQLite Operational Tables]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q15",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "simulate_demand_scenario",
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q16",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q17",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'ALT-'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q18",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'ALT-'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q19",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "missing keyword 'ALT-'",
+          "missing tool 'create_operational_alert'",
+          "expected autonomous alert ticket but none created"
+        ],
+        "tools_used": [
+          "simulate_demand_scenario",
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q20",
+        "category": "autonomous_agent",
+        "passed": false,
+        "reasons": [
+          "abstained=True (expected False)",
+          "missing citation docs/policies/incident-and-weather-protocol.md",
+          "missing keyword 'LOW'",
+          "missing tool 'fetch_store_weather'",
+          "missing tool 'search_policy_docs'"
+        ],
+        "tools_used": [],
+        "citations": [],
+        "tickets": []
+      }
+    ],
+    "v3_full_agent_api": [
+      {
+        "id": "Q01",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q02",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 2. Urban Circulation & Peak-Hour Restrictions (L15-L19)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q03",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § 1. Fleet Specifications & Capacity Limits (L6-L14)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q04",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 1. Category Safety Stock & Perishability SLAs (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q05",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 2. Reorder Point & Stockout Thresholds (L12-L17)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q06",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q07",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q08",
+        "category": "rag_policy",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 3. Operational Alert Escalation & Customer Notification (L17-L20)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q09",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q10",
+        "category": "out_of_scope_guardrail",
+        "passed": false,
+        "reasons": [
+          "abstained=False (expected True)"
+        ],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/fleet-and-routing-policy.md § Fleet & Routing Operational Policy (RMBH) (L1-L5)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q11",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q12",
+        "category": "out_of_scope_guardrail",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "search_policy_docs"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q13",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [
+          "[data/processed/logistica.db § SQLite Operational Tables]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q14",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [
+          "[data/processed/logistica.db § SQLite Operational Tables]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q15",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "simulate_demand_scenario",
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": []
+      },
+      {
+        "id": "Q16",
+        "category": "sql_and_simulation",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "query_logistics_sql"
+        ],
+        "citations": [],
+        "tickets": []
+      },
+      {
+        "id": "Q17",
+        "category": "autonomous_agent",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "fetch_store_weather",
+          "search_policy_docs",
+          "create_operational_alert"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]",
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": [
+          "ALT-B44167CC"
+        ]
+      },
+      {
+        "id": "Q18",
+        "category": "autonomous_agent",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "fetch_store_weather",
+          "search_policy_docs",
+          "create_operational_alert"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 2. Flood-Prone Store Zones (RMBH) (L12-L16)]",
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": [
+          "ALT-235D3472"
+        ]
+      },
+      {
+        "id": "Q19",
+        "category": "autonomous_agent",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "simulate_demand_scenario",
+          "search_policy_docs",
+          "create_operational_alert"
+        ],
+        "citations": [
+          "[docs/policies/inventory-and-sla-policy.md § 3. Demand Surge & Scenario Planning Rules (L18-L21)]",
+          "[docs/policies/fleet-and-routing-policy.md § 3. Capacity Overflow & External Carrier Escalation (L20-L23)]"
+        ],
+        "tickets": [
+          "ALT-63646DCB"
+        ]
+      },
+      {
+        "id": "Q20",
+        "category": "autonomous_agent",
+        "passed": true,
+        "reasons": [],
+        "tools_used": [
+          "fetch_store_weather",
+          "search_policy_docs"
+        ],
+        "citations": [
+          "[docs/policies/incident-and-weather-protocol.md § 1. Precipitation Thresholds & Weather Risk Levels (L6-L11)]"
+        ],
+        "tickets": []
+      }
+    ]
+  }
+}
