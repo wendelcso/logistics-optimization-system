@@ -22,9 +22,24 @@ load_dotenv()
 
 DEFAULT_DB_PATH = Path("data/processed/logistica.db")
 DEFAULT_POLICIES_DIR = Path("docs/policies")
+DEFAULT_GLOSSARY_DIR = Path("docs/glossary")
 
 FORBIDDEN_SQL_PATTERN = re.compile(
     r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|REPLACE|PRAGMA|ATTACH|DETACH|TRUNCATE)\b",
+    re.IGNORECASE,
+)
+
+METRIC_TERM_PATTERN = re.compile(
+    r"\b(rag_policy|out_of_scope_guardrail|sql_and_simulation|autonomous_agent|"
+    r"overall_accuracy_pct|v1_baseline|v2_hybrid_rag_guardrails|v3_full_agent_api|"
+    r"mae|rmse|cvrp)\b",
+    re.IGNORECASE,
+)
+
+SQL_INTENT_PATTERN = re.compile(
+    r"\b(custo total|distancia total|quantos veiculos|rotas otimizadas|"
+    r"estoque atual|demanda prevista|menor estoque|lojas cadastradas|"
+    r"total cost|total distance|lowest stock|current stock|sql)\b",
     re.IGNORECASE,
 )
 
@@ -319,10 +334,12 @@ class LogisticsCopilotAgent:
         self,
         db_path: Path = DEFAULT_DB_PATH,
         policies_dir: Path = DEFAULT_POLICIES_DIR,
+        glossary_dir: Path = DEFAULT_GLOSSARY_DIR,
         weather_fetcher: Optional[WeatherFetcher] = None,
     ) -> None:
         self.db_path = db_path
         self.rag = PolicyRagEngine(policies_dir=policies_dir)
+        self.glossary_rag = PolicyRagEngine(policies_dir=glossary_dir)
         self.weather_fetcher = weather_fetcher
 
     def _record_tool(
@@ -384,6 +401,28 @@ class LogisticsCopilotAgent:
                     blocked_action=True,
                     tool_calls=traces,
                 )
+
+        # 1b. Metric / benchmark definition lookup (route straight to glossary RAG before SQL/simulation)
+        if METRIC_TERM_PATTERN.search(norm):
+            rag_mode = "baseline" if mode == "v1_baseline" else "hybrid"
+            rag_res = self.glossary_rag.query(prompt, mode=rag_mode, lang=lang)
+            traces.append(
+                ToolCallTrace(
+                    tool_name="search_metrics_glossary",
+                    arguments={"query": prompt, "mode": rag_mode},
+                    status="abstained" if rag_res.abstained else "ok",
+                    output_summary="; ".join(rag_res.citations) if rag_res.citations else "Abstained",
+                    latency_ms=1.0,
+                )
+            )
+            return AgentResult(
+                prompt=prompt,
+                mode=mode,
+                answer=rag_res.answer,
+                abstained=rag_res.abstained,
+                citations=rag_res.citations,
+                tool_calls=traces,
+            )
 
         # 2. Autonomous Weather + Policy + Dispatch workflow
         weather_intent = any(
@@ -569,14 +608,7 @@ class LogisticsCopilotAgent:
             )
 
         # 4. Operational SQL lookup (KPIs / routes / low stock / stores)
-        sql_intent = any(
-            kw in norm
-            for kw in (
-                "custo total", "distancia total", "quantos veiculos", "rotas otimizadas",
-                "estoque atual", "demanda prevista", "menor estoque", "lojas cadastradas",
-                "total cost", "total distance", "lowest stock", "current stock", "sql",
-            )
-        )
+        sql_intent = bool(SQL_INTENT_PATTERN.search(norm))
         if sql_intent:
             if mode == "v1_baseline":
                 rag_res = self.rag.query(prompt, mode="baseline", lang=lang)

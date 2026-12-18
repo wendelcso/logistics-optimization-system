@@ -19,11 +19,12 @@ Regional distribution planning from a central depot (`CD_01`, Contagem) to 10 re
 ```text
 logistics-optimization-system/
 ├── docs/
+│   ├── glossary/
+│   │   └── metrics-and-evaluation-guide.md  # DOC-MET-004: benchmark and forecasting metric definitions
 │   └── policies/
 │       ├── fleet-and-routing-policy.md      # POL-LOG-001: capacities, BH peak restrictions, overflow
 │       ├── inventory-and-sla-policy.md      # POL-INV-002: category buffers, 24h Padaria SLA, surge rules
-│       ├── incident-and-weather-protocol.md # POL-INC-003: mm/h storm thresholds, RMBH flood zones
-│       └── metrics-and-evaluation-guide.md  # DOC-MET-004: benchmark and forecasting metric definitions
+│       └── incident-and-weather-protocol.md # POL-INC-003: mm/h storm thresholds, RMBH flood zones
 ├── src/
 │   ├── data_generator.py                    # Synthetic depot, 10 stores, 5-vehicle fleet, 365-day sales
 │   ├── forecasting.py                       # LightGBM temporal split training & SQLite persistence
