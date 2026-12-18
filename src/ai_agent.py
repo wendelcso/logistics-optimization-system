@@ -651,15 +651,18 @@ class LogisticsCopilotAgent:
             },
         ]
 
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        env_model = os.getenv("GEMINI_MODEL", "").strip()
+        candidate_models = [env_model] if env_model else ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
         headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
         contents: List[Dict[str, Any]] = [{"role": "user", "parts": [{"text": prompt}]}]
         traces: List[ToolCallTrace] = []
         citations: List[str] = []
         tickets: List[str] = []
+        model_idx = 0
 
-        for _ in range(4):
+        for _ in range(5):
+            model_name = candidate_models[model_idx]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
             body = {
                 "systemInstruction": {"parts": [{"text": system_prompt}]},
                 "contents": contents,
@@ -668,6 +671,9 @@ class LogisticsCopilotAgent:
             t0 = time.perf_counter()
             resp = requests.post(url, headers=headers, json=body, timeout=20)
             ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            if resp.status_code == 404 and model_idx + 1 < len(candidate_models):
+                model_idx += 1
+                continue
             if not resp.ok:
                 err_detail = resp.text[:220].replace(api_key, "***")
                 traces.append(
@@ -1043,6 +1049,31 @@ class LogisticsCopilotAgent:
                 )
                 return AgentResult(prompt=prompt, mode=mode, answer=ans, tool_calls=traces)
 
+            # Forecast Chart explanation (check before Route Map so "grafico ao lado do mapa" hits chart)
+            if any(kw in norm for kw in ("grafico", "chart", "demanda por loja", "categorias")) and "seguranca" not in norm:
+                ov = self._record_tool(
+                    traces, "get_dashboard_overview", {}, lambda: get_dashboard_overview(db_path=self.db_path)
+                )
+                if not ov.get("error"):
+                    cats = ", ".join(f"{c['categoria']}: {c['unidades']} un." for c in ov["top_categories"])
+                    stores = ", ".join(f"{s['id_local']} ({s['unidades']} un.)" for s in ov["top_stores"])
+                    ans = (
+                        f"O **Grafico de Demanda Prevista (7 dias)** empilha as previsoes diarias do LightGBM por loja e categoria.\n"
+                        f"- **Lojas com maior demanda:** {stores}\n"
+                        f"- **Totais por categoria:** {cats}"
+                        if lang == "pt"
+                        else f"The **7-Day Forecast Chart** stacks LightGBM daily predictions by store and SKU category.\n"
+                        f"- **Top stores:** {stores}\n"
+                        f"- **Category totals:** {cats}"
+                    )
+                    return AgentResult(
+                        prompt=prompt,
+                        mode=mode,
+                        answer=ans,
+                        citations=["[data/processed/logistica.db § previsoes_demanda]"],
+                        tool_calls=traces,
+                    )
+
             # Route Map / Routing Plan explanation
             if any(kw in norm for kw in ("mapa", "map", "sequencia de rota", "route plan", "plano de rotas")) and not weather_intent:
                 ov = self._record_tool(
@@ -1073,31 +1104,6 @@ class LogisticsCopilotAgent:
                         mode=mode,
                         answer=ans,
                         citations=["[data/processed/logistica.db § rotas_otimizadas]"],
-                        tool_calls=traces,
-                    )
-
-            # Forecast Chart explanation
-            if any(kw in norm for kw in ("grafico", "chart", "demanda por loja", "categorias")) and "seguranca" not in norm:
-                ov = self._record_tool(
-                    traces, "get_dashboard_overview", {}, lambda: get_dashboard_overview(db_path=self.db_path)
-                )
-                if not ov.get("error"):
-                    cats = ", ".join(f"{c['categoria']}: {c['unidades']} un." for c in ov["top_categories"])
-                    stores = ", ".join(f"{s['id_local']} ({s['unidades']} un.)" for s in ov["top_stores"])
-                    ans = (
-                        f"O **Grafico de Demanda Prevista (7 dias)** empilha as previsoes diarias do LightGBM por loja e categoria.\n"
-                        f"- **Lojas com maior demanda:** {stores}\n"
-                        f"- **Totais por categoria:** {cats}"
-                        if lang == "pt"
-                        else f"The **7-Day Forecast Chart** stacks LightGBM daily predictions by store and SKU category.\n"
-                        f"- **Top stores:** {stores}\n"
-                        f"- **Category totals:** {cats}"
-                    )
-                    return AgentResult(
-                        prompt=prompt,
-                        mode=mode,
-                        answer=ans,
-                        citations=["[data/processed/logistica.db § previsoes_demanda]"],
                         tool_calls=traces,
                     )
 
