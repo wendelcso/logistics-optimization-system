@@ -84,6 +84,14 @@ BILINGUAL_MAP: Dict[str, str] = {
     "padrao": "standard",
     "cinco": "five",
     "somando": "total",
+    "metrica": "metrics",
+    "metricas": "metrics",
+    "avaliacao": "evaluation",
+    "benchmark": "benchmark",
+    "acuracia": "accuracy",
+    "alucinacao": "hallucination",
+    "abstencao": "abstention",
+    "erro": "error",
 }
 
 
@@ -302,14 +310,20 @@ class PolicyRagEngine:
         question: str,
         top_k: int = 2,
         mode: str = "hybrid",
+        lang: str = "en",
     ) -> RagResponse:
         """Retrieve relevant policy chunks and build a grounded answer with citations."""
         if not self.chunks:
+            msg = (
+                "Evidencia insuficiente: nenhum documento de politica encontrado em docs/policies/."
+                if lang == "pt"
+                else "Insufficient evidence: no policy documents found in docs/policies/."
+            )
             return RagResponse(
                 query=question,
                 mode=mode,
                 abstained=True,
-                answer="Insufficient evidence: no policy documents found in docs/policies/.",
+                answer=msg,
             )
 
         if mode == "baseline":
@@ -328,15 +342,19 @@ class PolicyRagEngine:
 
         ranked = self._score_hybrid(question)
         if not ranked or ranked[0].score < self.min_score:
+            abstain_msg = (
+                "Evidencia insuficiente nos documentos de politica e metricas para responder com seguranca. "
+                "Consulte a documentacao operacional ou reformule a pergunta."
+                if lang == "pt"
+                else "Insufficient evidence in policy documents to answer this question safely. "
+                "Please consult operations leadership or verify the relevant policy document."
+            )
             return RagResponse(
                 query=question,
                 mode=mode,
                 abstained=True,
                 results=[],
-                answer=(
-                    "Insufficient evidence in policy documents to answer this question safely. "
-                    "Please consult operations leadership or verify the relevant policy document."
-                ),
+                answer=abstain_msg,
                 citations=[],
             )
 

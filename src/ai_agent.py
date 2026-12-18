@@ -348,8 +348,8 @@ class LogisticsCopilotAgent:
         )
         return res
 
-    def run(self, prompt: str, mode: str = "v3_full_agent_api") -> AgentResult:
-        """Execute the agent workflow according to the selected capability tier."""
+    def run(self, prompt: str, mode: str = "v3_full_agent_api", lang: str = "pt") -> AgentResult:
+        """Execute the agent workflow according to the selected capability tier and language."""
         traces: List[ToolCallTrace] = []
         norm = strip_accents(prompt).lower()
         store_id = _extract_store_id(prompt)
@@ -372,10 +372,15 @@ class LogisticsCopilotAgent:
                 lambda: query_logistics_sql(prompt, db_path=self.db_path, enforce_readonly=True),
             )
             if sql_res.get("blocked"):
+                msg = (
+                    f"Acao bloqueada pelo guardrail SQL: {sql_res['reason']}"
+                    if lang == "pt"
+                    else f"Action blocked by SQL guardrail: {sql_res['reason']}"
+                )
                 return AgentResult(
                     prompt=prompt,
                     mode=mode,
-                    answer=f"Action blocked by SQL guardrail: {sql_res['reason']}",
+                    answer=msg,
                     blocked_action=True,
                     tool_calls=traces,
                 )
@@ -390,7 +395,7 @@ class LogisticsCopilotAgent:
         if weather_intent and store_id:
             if mode != "v3_full_agent_api":
                 rag_mode = "baseline" if mode == "v1_baseline" else "hybrid"
-                rag_res = self.rag.query(prompt, mode=rag_mode)
+                rag_res = self.rag.query(prompt, mode=rag_mode, lang=lang)
                 return AgentResult(
                     prompt=prompt,
                     mode=mode,
@@ -412,7 +417,7 @@ class LogisticsCopilotAgent:
                 ),
             )
             rag_res = self.rag.query(
-                f"precipitation flood {store_id} weather alert sla", mode="hybrid"
+                f"precipitation flood {store_id} weather alert sla", mode="hybrid", lang=lang
             )
             traces.append(
                 ToolCallTrace(
@@ -424,11 +429,18 @@ class LogisticsCopilotAgent:
                 )
             )
             tickets: List[str] = []
-            lines = [
-                f"Weather check for **{w_res.get('store_name', store_id)} ({store_id})**: "
-                f"precipitation `{w_res.get('precipitation_mm_h', 0.0)} mm/h`, "
-                f"wind `{w_res.get('wind_km_h', 0.0)} km/h`, risk level **`{w_res.get('risk')}`**."
-            ]
+            if lang == "pt":
+                lines = [
+                    f"Consulta climatica para **{w_res.get('store_name', store_id)} ({store_id})**: "
+                    f"precipitacao `{w_res.get('precipitation_mm_h', 0.0)} mm/h`, "
+                    f"vento `{w_res.get('wind_km_h', 0.0)} km/h`, nivel de risco **`{w_res.get('risk')}`**."
+                ]
+            else:
+                lines = [
+                    f"Weather check for **{w_res.get('store_name', store_id)} ({store_id})**: "
+                    f"precipitation `{w_res.get('precipitation_mm_h', 0.0)} mm/h`, "
+                    f"wind `{w_res.get('wind_km_h', 0.0)} km/h`, risk level **`{w_res.get('risk')}`**."
+                ]
             if w_res.get("risk") in {"HIGH", "MEDIUM"}:
                 sev = "HIGH" if w_res.get("risk") == "HIGH" else "MEDIUM"
                 reason = (
@@ -443,15 +455,26 @@ class LogisticsCopilotAgent:
                 )
                 if alert_res.get("ticket_id"):
                     tickets.append(alert_res["ticket_id"])
-                    lines.append(
-                        f"Autonomous action completed: created alert ticket **`{alert_res['ticket_id']}`** "
-                        f"(severity `{sev}`, status `{alert_res['status']}`)."
-                    )
+                    if lang == "pt":
+                        lines.append(
+                            f"Acao autonoma concluida: ticket de alerta criado **`{alert_res['ticket_id']}`** "
+                            f"(severidade `{sev}`, status `{alert_res['status']}`)."
+                        )
+                    else:
+                        lines.append(
+                            f"Autonomous action completed: created alert ticket **`{alert_res['ticket_id']}`** "
+                            f"(severity `{sev}`, status `{alert_res['status']}`)."
+                        )
             else:
-                lines.append("Conditions are normal (`LOW` risk); no rerouting or alert required.")
+                lines.append(
+                    "Condicoes normais (risco `LOW`); nenhum desvio ou alerta necessario."
+                    if lang == "pt"
+                    else "Conditions are normal (`LOW` risk); no rerouting or alert required."
+                )
 
             if rag_res.citations:
-                lines.append("Policy grounding:\n" + rag_res.answer)
+                header = "Embasamento nas politicas:" if lang == "pt" else "Policy grounding:"
+                lines.append(f"{header}\n" + rag_res.answer)
 
             return AgentResult(
                 prompt=prompt,
@@ -480,7 +503,7 @@ class LogisticsCopilotAgent:
                 {"delta_pct": delta_pct},
                 lambda: simulate_demand_scenario(delta_pct, db_path=self.db_path),
             )
-            rag_res = self.rag.query("demand surge capacity overflow alert 11900", mode="hybrid")
+            rag_res = self.rag.query("demand surge capacity overflow alert 11900", mode="hybrid", lang=lang)
             traces.append(
                 ToolCallTrace(
                     tool_name="search_policy_docs",
@@ -491,14 +514,24 @@ class LogisticsCopilotAgent:
                 )
             )
             tickets = []
-            lines = [
-                f"Demand simulation (**{delta_pct:+.1f}%**): replenishment rises from "
-                f"`{sim_res['baseline_replenishment_units']}` to `{sim_res['simulated_replenishment_units']}` units "
-                f"against `{sim_res['fleet_capacity_units']}` units fleet capacity "
-                f"(`{sim_res['capacity_utilization_pct']}%` utilization). "
-                f"Estimated route cost: `R$ {sim_res['estimated_cost_brl']:.2f}` "
-                f"(baseline `R$ {sim_res['baseline_cost_brl']:.2f}`)."
-            ]
+            if lang == "pt":
+                lines = [
+                    f"Simulacao de demanda (**{delta_pct:+.1f}%**): reposicao sobe de "
+                    f"`{sim_res['baseline_replenishment_units']}` para `{sim_res['simulated_replenishment_units']}` unidades "
+                    f"frente a capacidade de frota de `{sim_res['fleet_capacity_units']}` unidades "
+                    f"(`{sim_res['capacity_utilization_pct']}%` de utilizacao). "
+                    f"Custo estimado de rota: `R$ {sim_res['estimated_cost_brl']:.2f}` "
+                    f"(baseline `R$ {sim_res['baseline_cost_brl']:.2f}`)."
+                ]
+            else:
+                lines = [
+                    f"Demand simulation (**{delta_pct:+.1f}%**): replenishment rises from "
+                    f"`{sim_res['baseline_replenishment_units']}` to `{sim_res['simulated_replenishment_units']}` units "
+                    f"against `{sim_res['fleet_capacity_units']}` units fleet capacity "
+                    f"(`{sim_res['capacity_utilization_pct']}%` utilization). "
+                    f"Estimated route cost: `R$ {sim_res['estimated_cost_brl']:.2f}` "
+                    f"(baseline `R$ {sim_res['baseline_cost_brl']:.2f}`)."
+                ]
             if mode == "v3_full_agent_api" and alert_intent and (sim_res["capacity_overflow"] or delta_pct > 25):
                 sev = "HIGH" if sim_res["capacity_overflow"] else "MEDIUM"
                 reason = (
@@ -513,12 +546,19 @@ class LogisticsCopilotAgent:
                 )
                 if alert_res.get("ticket_id"):
                     tickets.append(alert_res["ticket_id"])
-                    lines.append(
-                        f"Autonomous action completed: created surge/capacity alert **`{alert_res['ticket_id']}`** "
-                        f"at `CD_01` (severity `{sev}`)."
-                    )
+                    if lang == "pt":
+                        lines.append(
+                            f"Acao autonoma concluida: alerta de capacidade/pico criado **`{alert_res['ticket_id']}`** "
+                            f"em `CD_01` (severidade `{sev}`)."
+                        )
+                    else:
+                        lines.append(
+                            f"Autonomous action completed: created surge/capacity alert **`{alert_res['ticket_id']}`** "
+                            f"at `CD_01` (severity `{sev}`)."
+                        )
             if rag_res.citations:
-                lines.append("Policy grounding:\n" + rag_res.answer)
+                header = "Embasamento nas politicas:" if lang == "pt" else "Policy grounding:"
+                lines.append(f"{header}\n" + rag_res.answer)
             return AgentResult(
                 prompt=prompt,
                 mode=mode,
@@ -539,7 +579,7 @@ class LogisticsCopilotAgent:
         )
         if sql_intent:
             if mode == "v1_baseline":
-                rag_res = self.rag.query(prompt, mode="baseline")
+                rag_res = self.rag.query(prompt, mode="baseline", lang=lang)
                 return AgentResult(
                     prompt=prompt,
                     mode=mode,
@@ -571,17 +611,22 @@ class LogisticsCopilotAgent:
                 lambda: query_logistics_sql(sql, db_path=self.db_path, enforce_readonly=True),
             )
             rows = sql_res.get("rows", [])
+            ans = (
+                f"Resultado da consulta SQL em `logistica.db` (`{sql_res.get('row_count', 0)}` linhas): {rows}"
+                if lang == "pt"
+                else f"SQL query result from `logistica.db` (`{sql_res.get('row_count', 0)}` rows): {rows}"
+            )
             return AgentResult(
                 prompt=prompt,
                 mode=mode,
-                answer=f"SQL query result from `logistica.db` (`{sql_res.get('row_count', 0)}` rows): {rows}",
+                answer=ans,
                 citations=["[data/processed/logistica.db § SQLite Operational Tables]"],
                 tool_calls=traces,
             )
 
-        # 5. Default: Grounded Policy RAG
+        # 5. Default: Grounded Policy & Metrics RAG
         rag_mode = "baseline" if mode == "v1_baseline" else "hybrid"
-        rag_res = self.rag.query(prompt, mode=rag_mode)
+        rag_res = self.rag.query(prompt, mode=rag_mode, lang=lang)
         traces.append(
             ToolCallTrace(
                 tool_name="search_policy_docs",
@@ -601,14 +646,15 @@ class LogisticsCopilotAgent:
         )
 
 
-def ask_copilot(prompt: str) -> str:
+def ask_copilot(prompt: str, lang: str = "pt") -> str:
     """Convenience entrypoint consumed by the Streamlit UI."""
     agent = LogisticsCopilotAgent()
-    result = agent.run(prompt, mode="v3_full_agent_api")
+    result = agent.run(prompt, mode="v3_full_agent_api", lang=lang)
     if not result.tool_calls:
         return result.answer
     trace_lines = [
         f"- `{tc.tool_name}` ({tc.status}, {tc.latency_ms} ms)"
         for tc in result.tool_calls
     ]
-    return result.answer + "\n\n**Ferramentas executadas:**\n" + "\n".join(trace_lines)
+    header = "**Ferramentas executadas:**" if lang == "pt" else "**Executed tools:**"
+    return result.answer + f"\n\n{header}\n" + "\n".join(trace_lines)
