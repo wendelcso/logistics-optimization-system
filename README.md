@@ -22,7 +22,8 @@ logistics-optimization-system/
 │   └── policies/
 │       ├── fleet-and-routing-policy.md      # POL-LOG-001: capacities, BH peak restrictions, overflow
 │       ├── inventory-and-sla-policy.md      # POL-INV-002: category buffers, 24h Padaria SLA, surge rules
-│       └── incident-and-weather-protocol.md # POL-INC-003: mm/h storm thresholds, RMBH flood zones
+│       ├── incident-and-weather-protocol.md # POL-INC-003: mm/h storm thresholds, RMBH flood zones
+│       └── metrics-and-evaluation-guide.md  # DOC-MET-004: benchmark and forecasting metric definitions
 ├── src/
 │   ├── data_generator.py                    # Synthetic depot, 10 stores, 5-vehicle fleet, 365-day sales
 │   ├── forecasting.py                       # LightGBM temporal split training & SQLite persistence
@@ -37,7 +38,7 @@ logistics-optimization-system/
 │   ├── eval_comparison.md                   # Before/after summary table and per-question pass/fail matrix
 │   └── eval_results.json                    # Machine-readable evaluation artifact
 ├── data/                                    # Generated CSVs and logistica.db (gitignored)
-├── app.py                                   # Streamlit dashboard (KPIs, Folium map, Plotly chart, Agent UI)
+├── app.py                                   # Bilingual (PT-BR/EN-US) Streamlit dashboard & metrics guide
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore
