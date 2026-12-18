@@ -582,17 +582,14 @@ class LogisticsCopilotAgent:
             {
                 "name": "get_dashboard_overview",
                 "description": "Get live route map summary (CD_01, 10 stores, CVRP routes, distances, costs) and demand chart categories.",
-                "parameters": {"type": "OBJECT", "properties": {}},
             },
             {
                 "name": "diagnose_stockout_risks",
                 "description": "Evaluate all 10 stores against POL-INV-002 stockout thresholds (<28% HIGH, <15% CRITICAL) and assigned vehicles.",
-                "parameters": {"type": "OBJECT", "properties": {}},
             },
             {
                 "name": "list_open_alerts",
                 "description": "List open operational dispatch alerts persisted in SQLite.",
-                "parameters": {"type": "OBJECT", "properties": {}},
             },
             {
                 "name": "search_policy_docs",
@@ -654,10 +651,9 @@ class LogisticsCopilotAgent:
             },
         ]
 
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"gemini-2.5-flash:generateContent?key={api_key}"
-        )
+        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
         contents: List[Dict[str, Any]] = [{"role": "user", "parts": [{"text": prompt}]}]
         traces: List[ToolCallTrace] = []
         citations: List[str] = []
@@ -669,8 +665,26 @@ class LogisticsCopilotAgent:
                 "contents": contents,
                 "tools": [{"functionDeclarations": declarations}],
             }
-            resp = requests.post(url, json=body, timeout=15)
-            resp.raise_for_status()
+            t0 = time.perf_counter()
+            resp = requests.post(url, headers=headers, json=body, timeout=20)
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            if not resp.ok:
+                err_detail = resp.text[:220].replace(api_key, "***")
+                traces.append(
+                    ToolCallTrace(
+                        tool_name="llm_gemini",
+                        arguments={"model": model_name},
+                        status="error",
+                        output_summary=f"HTTP {resp.status_code}: {err_detail}",
+                        latency_ms=ms,
+                    )
+                )
+                return AgentResult(
+                    prompt=prompt,
+                    mode="v3_llm_gemini_error",
+                    answer="",
+                    tool_calls=traces,
+                )
             data = resp.json()
             candidates = data.get("candidates", [])
             if not candidates:
@@ -684,6 +698,16 @@ class LogisticsCopilotAgent:
                 text_parts = [p.get("text", "") for p in parts if "text" in p]
                 final_text = "\n".join(t for t in text_parts if t).strip()
                 if final_text:
+                    traces.insert(
+                        0,
+                        ToolCallTrace(
+                            tool_name="llm_gemini",
+                            arguments={"model": model_name},
+                            status="ok",
+                            output_summary=f"Synthesized response ({len(final_text)} chars)",
+                            latency_ms=ms,
+                        ),
+                    )
                     return AgentResult(
                         prompt=prompt,
                         mode="v3_llm_gemini",
@@ -768,9 +792,21 @@ class LogisticsCopilotAgent:
                 if provider == "gemini":
                     llm_result = self._run_gemini_loop(prompt, str(resolved_key), lang)
                     if llm_result is not None:
-                        return llm_result
-            except Exception:
-                pass  # Fall back cleanly to deterministic multi-tool engine
+                        if llm_result.mode == "v3_llm_gemini_error":
+                            traces.extend(llm_result.tool_calls)
+                        else:
+                            return llm_result
+            except Exception as exc:
+                safe_msg = str(exc).replace(str(resolved_key), "***")
+                traces.append(
+                    ToolCallTrace(
+                        tool_name="llm_gemini",
+                        arguments={"provider": provider},
+                        status="error",
+                        output_summary=safe_msg[:180],
+                        latency_ms=0.0,
+                    )
+                )
 
         # 1b. Metric / benchmark definition lookup (route straight to glossary RAG before SQL/simulation)
         if METRIC_TERM_PATTERN.search(norm):
@@ -983,7 +1019,8 @@ class LogisticsCopilotAgent:
             if any(
                 kw in norm
                 for kw in (
-                    "o que voce faz", "o que voce consegue", "funcionalidades", "como usar",
+                    "o que voce faz", "o que voce pode", "o que voce consegue",
+                    "pode fazer", "consegue fazer", "funcionalidades", "como usar",
                     "what can you do", "capabilities", "help", "ajuda",
                 )
             ):
