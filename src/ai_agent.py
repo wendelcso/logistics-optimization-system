@@ -429,7 +429,7 @@ class LogisticsCopilotAgent:
                 f"precipitation `{w_res.get('precipitation_mm_h', 0.0)} mm/h`, "
                 f"wind `{w_res.get('wind_km_h', 0.0)} km/h`, risk level **`{w_res.get('risk')}`**."
             ]
-            if w_res.get("risk") in {"HIGH", "MEDIUM"} or alert_intent:
+            if w_res.get("risk") in {"HIGH", "MEDIUM"}:
                 sev = "HIGH" if w_res.get("risk") == "HIGH" else "MEDIUM"
                 reason = (
                     f"Weather risk {w_res.get('risk')} ({w_res.get('precipitation_mm_h', 0.0)} mm/h) "
@@ -499,7 +499,7 @@ class LogisticsCopilotAgent:
                 f"Estimated route cost: `R$ {sim_res['estimated_cost_brl']:.2f}` "
                 f"(baseline `R$ {sim_res['baseline_cost_brl']:.2f}`)."
             ]
-            if mode == "v3_full_agent_api" and (sim_res["capacity_overflow"] or delta_pct > 25 or alert_intent):
+            if mode == "v3_full_agent_api" and alert_intent and (sim_res["capacity_overflow"] or delta_pct > 25):
                 sev = "HIGH" if sim_res["capacity_overflow"] else "MEDIUM"
                 reason = (
                     f"Demand surge {delta_pct:+.1f}% ({sim_res['simulated_replenishment_units']} units, "
